@@ -1,21 +1,12 @@
-import bcrypt from "bcrypt"
 import { prisma } from "../config/prisma";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
 import { Role } from "../../generated/prisma/enums";
-import { checkPassword } from "../utils/password";
+import { checkPassword, hashPassword } from "../utils/password";
+import { createUser } from "./user.service";
 export async function registerUser(name: string, email: string, address: string, password: string): Promise<any> {
 
-    const hashedPassword= await bcrypt.hash(password,10);
-    const user = await prisma.user.create({
-        data:{
-            name,
-            email,
-            address,
-            password:hashedPassword
-        },
-        omit: { password: true } 
-    });
+    const user = await createUser(name, email, address, password, "USER");
     return user;
 }
 
@@ -40,4 +31,18 @@ export async function loginUser(email:string,password:string){
   role: isUser.role,
 };
 return safeUser;
+}
+
+export async function changePassword(userId:number,oldPassword:string,newPassword:string){
+    const user=await prisma.user.findUnique({
+        where:{id:userId}
+    })
+    if(!user || !(await checkPassword(oldPassword,user.password))){
+        throw new Error("INVALID_CREDENTIALS");
+    }
+    const hashedPassword=await hashPassword(newPassword);
+    await prisma.user.update({
+        where:{id:userId},
+        data:{password:hashedPassword}
+    });
 }

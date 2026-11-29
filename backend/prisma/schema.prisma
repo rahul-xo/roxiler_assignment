@@ -22,7 +22,6 @@ model User{
   address String
   role Role @default(USER)
   createdAt DateTime @default(now())
-
   stores  Store[]
   ratings Rating[]
 }
@@ -32,9 +31,8 @@ model Store {
   name      String
   email     String   @unique
   address   String   @db.VarChar(400)
-  ownerId   Int
+  ownerId   Int      @unique
   createdAt DateTime @default(now())
-
   owner   User     @relation(fields: [ownerId], references: [id])
   ratings Rating[]
 }

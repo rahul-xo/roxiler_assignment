@@ -11,8 +11,8 @@ export const validateRegister =[
     }),
 
     body('address').trim()
-    .isLength({min:20,max:400})
-    .withMessage('Address must be between 20 and 400 characters'),
+    .isLength({max:400})
+    .withMessage('Address must be max 400 characters'),
 
     body("password")
     .trim()
