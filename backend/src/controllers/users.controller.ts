@@ -1,6 +1,7 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import * as authService from "../services/auth.service";
 import { AuthRequest } from "../middlewares/verifyToken";
+import { prisma } from "../config/prisma";
 
 export const registerUser = async (
   req: Request,
@@ -70,7 +71,21 @@ export const getMe = async (
       res.status(401).json({ message: "Not logged in" });
       return;
     }
-    res.status(200).json({ id: req.user.userId, role: req.user.role });
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        address: true,
+        role: true,
+      },
+    });
+    if (!user) {
+      res.status(401).json({ message: "Not logged in" });
+      return;
+    }
+    res.status(200).json(user);
   } catch (error) {
     res.status(500).json({ message: "Something went wrong" });
   }
